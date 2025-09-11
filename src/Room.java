@@ -64,12 +64,7 @@ public abstract class Room {
             }
         }
         
-        // Check enemy interactions
-        for (KeyBulletKin enemy : enemies) {
-            if (player.collidesWith(enemy)) {
-                unlockAllDoors();
-            }
-        }
+        // Enemy interactions are handled by subclasses (e.g., BattleRoom)
     }
     
     protected void handlePlayerInteractions(Input input, Player player) {

@@ -68,22 +68,23 @@ public class ShadowDungeon extends AbstractGame {
         player.update(input);
         
         // Check if player died
-        if (!player.isAlive()) {
+        if (!player.isAlive() && currentState != GameState.END_ROOM) {
             transitionToEndRoom(false);
-            return;
         }
         
-        // Update current room
+        // Always update current room for input handling (needed for restart in EndRoom)
         currentRoom.update(input, player);
         
-        // Check for room transitions
-        GameState nextRoom = currentRoom.checkDoorTransitions(player);
-        if (nextRoom != null) {
-            if (nextRoom == GameState.END_ROOM) {
-                // Player won by reaching End Room through doors
-                transitionToEndRoom(true);
-            } else {
-                transitionToRoom(nextRoom);
+        // Only check room transitions if player is alive
+        if (player.isAlive()) {
+            GameState nextRoom = currentRoom.checkDoorTransitions(player);
+            if (nextRoom != null) {
+                if (nextRoom == GameState.END_ROOM) {
+                    // Player won by reaching End Room through doors
+                    transitionToEndRoom(true);
+                } else {
+                    transitionToRoom(nextRoom);
+                }
             }
         }
         
