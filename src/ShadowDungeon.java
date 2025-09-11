@@ -1,36 +1,160 @@
 import bagel.*;
 import bagel.util.Point;
-
-import java.util.ArrayList;
-import java.util.Optional;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
 
 public class ShadowDungeon extends AbstractGame {
     private final Properties GAME_PROPS;
     private final Properties MESSAGE_PROPS;
-
-
+    
+    private Player player;
+    private Map<GameState, Room> rooms;
+    private Room currentRoom;
+    private GameState currentState;
+    private Font healthFont;
+    private Font coinFont;
+    
     public ShadowDungeon(Properties gameProps, Properties messageProps) {
         super(Integer.parseInt(gameProps.getProperty("window.width")),
-                Integer.parseInt(gameProps.getProperty("window.height")),
-                messageProps.getProperty("title"));
+              Integer.parseInt(gameProps.getProperty("window.height")),
+              messageProps.getProperty("title"));
 
         this.GAME_PROPS = gameProps;
         this.MESSAGE_PROPS = messageProps;
+        
+        initializeGame();
     }
-
-
-    /**
-     * Render the relevant screen based on the keyboard input given by the user and the status of the gameplay.
-     * @param input The current mouse/keyboard input.
-     */
+    
+    private void initializeGame() {
+        // Initialize player
+        Point playerStart = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
+        player = new Player(playerStart.x, playerStart.y);
+        
+        // Initialize rooms
+        rooms = new HashMap<>();
+        rooms.put(GameState.PREP_ROOM, new PrepRoom(GAME_PROPS, MESSAGE_PROPS));
+        rooms.put(GameState.BATTLE_ROOM_A, new BattleRoom(GameState.BATTLE_ROOM_A, GAME_PROPS, MESSAGE_PROPS));
+        rooms.put(GameState.BATTLE_ROOM_B, new BattleRoom(GameState.BATTLE_ROOM_B, GAME_PROPS, MESSAGE_PROPS));
+        rooms.put(GameState.END_ROOM, new EndRoom(GAME_PROPS, MESSAGE_PROPS, true));
+        
+        // Set initial state
+        currentState = GameState.PREP_ROOM;
+        currentRoom = rooms.get(currentState);
+        
+        // Initialize fonts
+        int fontSize = Integer.parseInt(GAME_PROPS.getProperty("playerStats.fontSize"));
+        healthFont = new Font(Constants.FONT_PATH, fontSize);
+        coinFont = new Font(Constants.FONT_PATH, fontSize);
+    }
+    
     @Override
     protected void update(Input input) {
         if (input.wasPressed(Keys.ESCAPE)) {
             Window.close();
+            return;
+        }
+        
+        // Handle restart
+        if (input.wasPressed(Keys.ENTER)) {
+            if ((currentState == GameState.PREP_ROOM || currentState == GameState.END_ROOM) &&
+                currentRoom.getRestartArea() != null && player.collidesWith(currentRoom.getRestartArea())) {
+                restartGame();
+                return;
+            }
+        }
+        
+        // Update player
+        player.update(input);
+        
+        // Check if player died
+        if (!player.isAlive()) {
+            transitionToEndRoom(false);
+            return;
+        }
+        
+        // Update current room
+        currentRoom.update(input, player);
+        
+        // Check for room transitions
+        GameState nextRoom = currentRoom.checkDoorTransitions(player);
+        if (nextRoom != null) {
+            transitionToRoom(nextRoom);
+        }
+        
+        // Render everything
+        render();
+    }
+    
+    private void render() {
+        // Render current room
+        currentRoom.render();
+        
+        // Render player
+        player.render();
+        
+        // Render UI
+        renderUI();
+    }
+    
+    private void renderUI() {
+        // Health display
+        Point healthPos = IOUtils.parseCoords(GAME_PROPS.getProperty("healthStat"));
+        String healthText = MESSAGE_PROPS.getProperty("healthDisplay") + " " + 
+                           String.format("%.1f", player.getHealth());
+        healthFont.drawString(healthText, healthPos.x, healthPos.y);
+        
+        // Coin display
+        Point coinPos = IOUtils.parseCoords(GAME_PROPS.getProperty("coinStat"));
+        String coinText = MESSAGE_PROPS.getProperty("coinDisplay") + " " + player.getCoins();
+        coinFont.drawString(coinText, coinPos.x, coinPos.y);
+    }
+    
+    private void transitionToRoom(GameState newState) {
+        currentState = newState;
+        currentRoom = rooms.get(currentState);
+        
+        // Position player at the primary door of the new room
+        if (newState == GameState.BATTLE_ROOM_A || newState == GameState.BATTLE_ROOM_B) {
+            // Position at primary door center
+            if (!currentRoom.getDoors().isEmpty()) {
+                Point doorCenter = currentRoom.getDoors().get(0).getPosition();
+                player.setPosition(doorCenter.x, doorCenter.y);
+            }
         }
     }
-
+    
+    private void transitionToEndRoom(boolean won) {
+        EndRoom endRoom = (EndRoom) rooms.get(GameState.END_ROOM);
+        endRoom.setPlayerWon(won);
+        
+        if (!won) {
+            // Player lost - teleport to starting position
+            Point startPos = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
+            player.setPosition(startPos.x, startPos.y);
+        }
+        
+        currentState = GameState.END_ROOM;
+        currentRoom = endRoom;
+    }
+    
+    private void restartGame() {
+        // Reset player
+        Point startPos = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
+        player.setPosition(startPos.x, startPos.y);
+        player.reset();
+        
+        // Reinitialize rooms
+        rooms.clear();
+        rooms.put(GameState.PREP_ROOM, new PrepRoom(GAME_PROPS, MESSAGE_PROPS));
+        rooms.put(GameState.BATTLE_ROOM_A, new BattleRoom(GameState.BATTLE_ROOM_A, GAME_PROPS, MESSAGE_PROPS));
+        rooms.put(GameState.BATTLE_ROOM_B, new BattleRoom(GameState.BATTLE_ROOM_B, GAME_PROPS, MESSAGE_PROPS));
+        rooms.put(GameState.END_ROOM, new EndRoom(GAME_PROPS, MESSAGE_PROPS, true));
+        
+        // Reset to prep room
+        currentState = GameState.PREP_ROOM;
+        currentRoom = rooms.get(currentState);
+    }
 
     /**
      * The main entry point of the Shadow Dungeon game.
