@@ -90,14 +90,16 @@ public class BattleRoom extends Room {
     protected void handlePlayerCollisions(Player player) {
         super.handlePlayerCollisions(player);
         
-        // Check if player touches any enemy - this unlocks doors but doesn't remove enemy
-        for (KeyBulletKin enemy : enemies) {
+        // Check if player touches any enemy - remove enemy and unlock doors
+        for (int i = enemies.size() - 1; i >= 0; i--) {
+            KeyBulletKin enemy = enemies.get(i);
             if (player.collidesWith(enemy)) {
-                if (!enemiesDefeated) {
+                enemies.remove(i); // Remove the enemy when touched
+                if (enemies.isEmpty() && !enemiesDefeated) {
                     enemiesDefeated = true;
                     unlockAllDoors();
                 }
-                break; // Only need to check once
+                break; // Only need to check once per frame
             }
         }
     }
