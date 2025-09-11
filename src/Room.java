@@ -89,29 +89,37 @@ public abstract class Room {
     }
     
     protected void handleWallCollision(Player player, Wall wall) {
-        // Simple collision resolution - move player to edge of wall
+        // Simple collision resolution - move player back to prevent overlap
         Rectangle playerRect = player.getBoundingBox();
         Rectangle wallRect = wall.getBoundingBox();
         
-        // Calculate overlap and move player back
+        // Calculate which direction to move player based on overlap
         double overlapX = Math.min(playerRect.right(), wallRect.right()) - 
                          Math.max(playerRect.left(), wallRect.left());
         double overlapY = Math.min(playerRect.bottom(), wallRect.bottom()) - 
                          Math.max(playerRect.top(), wallRect.top());
         
         if (overlapX < overlapY) {
-            // Move horizontally
+            // Move horizontally - smaller overlap in X direction
             if (playerRect.centre().x < wallRect.centre().x) {
-                player.setPosition(wallRect.left() - player.image.getWidth()/2, player.getPosition().y);
+                // Player is to the left, push left
+                double newX = wallRect.left() - (playerRect.right() - playerRect.left()) / 2;
+                player.setPosition(newX, player.getPosition().y);
             } else {
-                player.setPosition(wallRect.right() + player.image.getWidth()/2, player.getPosition().y);
+                // Player is to the right, push right  
+                double newX = wallRect.right() + (playerRect.right() - playerRect.left()) / 2;
+                player.setPosition(newX, player.getPosition().y);
             }
         } else {
-            // Move vertically
+            // Move vertically - smaller overlap in Y direction
             if (playerRect.centre().y < wallRect.centre().y) {
-                player.setPosition(player.getPosition().x, wallRect.top() - player.image.getHeight()/2);
+                // Player is above, push up
+                double newY = wallRect.top() - (playerRect.bottom() - playerRect.top()) / 2;
+                player.setPosition(player.getPosition().x, newY);
             } else {
-                player.setPosition(player.getPosition().x, wallRect.bottom() + player.image.getHeight()/2);
+                // Player is below, push down
+                double newY = wallRect.bottom() + (playerRect.bottom() - playerRect.top()) / 2;
+                player.setPosition(player.getPosition().x, newY);
             }
         }
     }

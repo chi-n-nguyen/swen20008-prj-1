@@ -6,6 +6,7 @@ GameState.class
 KeyBulletKin.class
 IOUtils.class
 Entity.class
+RunGame.class
 BattleRoom.class
 RestartArea.class
 River.class

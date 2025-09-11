@@ -77,11 +77,7 @@ public class BattleRoom extends Room {
         
         super.update(input, player);
         
-        // Check if all enemies defeated
-        if (!enemiesDefeated && enemies.isEmpty()) {
-            enemiesDefeated = true;
-            unlockAllDoors();
-        }
+        // Enemy defeat logic is now handled in handlePlayerCollisions method
     }
     
     private void lockAllDoors() {
@@ -94,10 +90,14 @@ public class BattleRoom extends Room {
     protected void handlePlayerCollisions(Player player) {
         super.handlePlayerCollisions(player);
         
-        // Remove enemies when touched
-        for (int i = enemies.size() - 1; i >= 0; i--) {
-            if (player.collidesWith(enemies.get(i))) {
-                enemies.remove(i);
+        // Check if player touches any enemy - this unlocks doors but doesn't remove enemy
+        for (KeyBulletKin enemy : enemies) {
+            if (player.collidesWith(enemy)) {
+                if (!enemiesDefeated) {
+                    enemiesDefeated = true;
+                    unlockAllDoors();
+                }
+                break; // Only need to check once
             }
         }
     }

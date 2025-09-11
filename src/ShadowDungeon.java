@@ -79,7 +79,12 @@ public class ShadowDungeon extends AbstractGame {
         // Check for room transitions
         GameState nextRoom = currentRoom.checkDoorTransitions(player);
         if (nextRoom != null) {
-            transitionToRoom(nextRoom);
+            if (nextRoom == GameState.END_ROOM) {
+                // Player won by reaching End Room through doors
+                transitionToEndRoom(true);
+            } else {
+                transitionToRoom(nextRoom);
+            }
         }
         
         // Render everything
@@ -114,14 +119,21 @@ public class ShadowDungeon extends AbstractGame {
         currentState = newState;
         currentRoom = rooms.get(currentState);
         
-        // Position player at the primary door of the new room
+        // Position player at the center of the primary door of the new room
         if (newState == GameState.BATTLE_ROOM_A || newState == GameState.BATTLE_ROOM_B) {
-            // Position at primary door center
+            // For battle rooms, position at primary door (first door) center
+            if (!currentRoom.getDoors().isEmpty()) {
+                Point doorCenter = currentRoom.getDoors().get(0).getPosition();
+                player.setPosition(doorCenter.x, doorCenter.y);
+            }
+        } else if (newState == GameState.END_ROOM) {
+            // For end room, position at the single door center
             if (!currentRoom.getDoors().isEmpty()) {
                 Point doorCenter = currentRoom.getDoors().get(0).getPosition();
                 player.setPosition(doorCenter.x, doorCenter.y);
             }
         }
+        // For PREP_ROOM, keep player at current position (they came from a door)
     }
     
     private void transitionToEndRoom(boolean won) {
@@ -129,9 +141,15 @@ public class ShadowDungeon extends AbstractGame {
         endRoom.setPlayerWon(won);
         
         if (!won) {
-            // Player lost - teleport to starting position
+            // Player lost - teleport to starting position as per spec
             Point startPos = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
             player.setPosition(startPos.x, startPos.y);
+        } else {
+            // Player won - position at door like normal transition
+            if (!endRoom.getDoors().isEmpty()) {
+                Point doorCenter = endRoom.getDoors().get(0).getPosition();
+                player.setPosition(doorCenter.x, doorCenter.y);
+            }
         }
         
         currentState = GameState.END_ROOM;
@@ -165,9 +183,15 @@ public class ShadowDungeon extends AbstractGame {
      * @param args Command-line arguments (not used in this game).
      */
     public static void main(String[] args) {
-        Properties gameProps = IOUtils.readPropertiesFile("res/app.properties");
-        Properties messageProps = IOUtils.readPropertiesFile("res/message.properties");
-        ShadowDungeon game = new ShadowDungeon(gameProps, messageProps);
-        game.run();
+        try {
+            System.out.println("Starting Shadow Dungeon...");
+            Properties gameProps = IOUtils.readPropertiesFile("res/app.properties");
+            Properties messageProps = IOUtils.readPropertiesFile("res/message.properties");
+            ShadowDungeon game = new ShadowDungeon(gameProps, messageProps);
+            game.run();
+        } catch (Exception e) {
+            System.err.println("Error starting game: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }

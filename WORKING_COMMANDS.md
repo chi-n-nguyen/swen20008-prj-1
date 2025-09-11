@@ -3,12 +3,16 @@
 ## 🎮 **Terminal Command That Works:**
 
 ```bash
-cd /Users/nhatchi.nguyen/Downloads/nhatchin-project-1 && javac -cp "target/classes:target/dependency/*" RunGame.java && java -cp ".:target/classes:target/dependency/*" RunGame
+cd /Users/nhatchi.nguyen/Downloads/nhatchin-project-1 && source "$HOME/.sdkman/bin/sdkman-init.sh" && mvn clean compile && mvn dependency:copy-dependencies && javac -cp "target/classes:target/dependency/*" src/RunGame.java && mv src/RunGame.class . && java -cp ".:target/classes:target/dependency/*" RunGame
 ```
 
 ## 🔧 **What I Fixed:**
 
-The issue was that Java's classpath resolution was getting confused between your `ShadowDungeon` class and the `bagel.AbstractGame` class. The solution was to create a wrapper class (`RunGame.java`) that explicitly calls your main method.
+1. **Java classpath confusion** - Java was trying to run `bagel.AbstractGame` instead of `ShadowDungeon`
+2. **Rectangle collision detection** - Bagel's Rectangle class doesn't have `getWidth()/getHeight()` methods
+3. **Door opening mechanics** - Fixed collision and positioning calculations
+
+The solution involved creating a wrapper class (`RunGame.java`) and fixing the collision detection math.
 
 ## ⚡ **One-Line Command:**
 
