@@ -55,40 +55,45 @@ public class ShadowDungeon extends AbstractGame {
             return;
         }
         
+        boolean gameRestarted = false;
+        
         // Handle restart
         if (input.wasPressed(Keys.ENTER)) {
             if ((currentState == GameState.PREP_ROOM || currentState == GameState.END_ROOM) &&
                 currentRoom.getRestartArea() != null && player.collidesWith(currentRoom.getRestartArea())) {
                 restartGame();
-                return;
+                gameRestarted = true;
             }
         }
         
-        // Update player with collision checking
-        player.updateWithCollisionCheck(input, currentRoom.getWalls());
-        
-        // Check if player died
-        if (!player.isAlive() && currentState != GameState.END_ROOM) {
-            transitionToEndRoom(false);
-        }
-        
-        // Always update current room for input handling (needed for restart in EndRoom)
-        currentRoom.update(input, player);
-        
-        // Only check room transitions if player is alive
-        if (player.isAlive()) {
-            GameState nextRoom = currentRoom.checkDoorTransitions(player);
-            if (nextRoom != null) {
-                if (nextRoom == GameState.END_ROOM) {
-                    // Player won by reaching End Room through doors
-                    transitionToEndRoom(true);
-                } else {
-                    transitionToRoom(nextRoom);
+        // Only update game logic if not restarted (avoid updating stale state)
+        if (!gameRestarted) {
+            // Update player with collision checking
+            player.updateWithCollisionCheck(input, currentRoom.getWalls());
+            
+            // Check if player died
+            if (!player.isAlive() && currentState != GameState.END_ROOM) {
+                transitionToEndRoom(false);
+            }
+            
+            // Always update current room for input handling (needed for restart in EndRoom)
+            currentRoom.update(input, player);
+            
+            // Only check room transitions if player is alive
+            if (player.isAlive()) {
+                GameState nextRoom = currentRoom.checkDoorTransitions(player);
+                if (nextRoom != null) {
+                    if (nextRoom == GameState.END_ROOM) {
+                        // Player won by reaching End Room through doors
+                        transitionToEndRoom(true);
+                    } else {
+                        transitionToRoom(nextRoom);
+                    }
                 }
             }
         }
         
-        // Render everything
+        // Always render the current state
         render();
     }
     
@@ -138,8 +143,9 @@ public class ShadowDungeon extends AbstractGame {
     }
     
     private void transitionToEndRoom(boolean won) {
-        EndRoom endRoom = (EndRoom) rooms.get(GameState.END_ROOM);
-        endRoom.setPlayerWon(won);
+        // Create a fresh EndRoom with the correct win state
+        EndRoom endRoom = new EndRoom(GAME_PROPS, MESSAGE_PROPS, won);
+        rooms.put(GameState.END_ROOM, endRoom);
         
         if (!won) {
             // Player lost - teleport to starting position as per spec
