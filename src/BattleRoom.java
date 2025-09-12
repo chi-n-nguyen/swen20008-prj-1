@@ -69,10 +69,13 @@ public class BattleRoom extends Room {
     
     @Override
     public void update(Input input, Player player) {
-        // Check if player left primary door
-        if (!playerLeftPrimaryDoor && !player.collidesWith(doors.get(0))) {
-            playerLeftPrimaryDoor = true;
-            lockAllDoors();
+        // Only apply door locking logic if enemies haven't been defeated yet
+        if (!enemiesDefeated) {
+            // Check if player left primary door
+            if (!playerLeftPrimaryDoor && !player.collidesWith(doors.get(0))) {
+                playerLeftPrimaryDoor = true;
+                lockAllDoors();
+            }
         }
         
         super.update(input, player);
@@ -102,5 +105,9 @@ public class BattleRoom extends Room {
                 break; // Only need to check once per frame
             }
         }
+    }
+    
+    public boolean isCleared() {
+        return enemiesDefeated;
     }
 }

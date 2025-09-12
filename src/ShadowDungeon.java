@@ -15,10 +15,11 @@ public class ShadowDungeon extends AbstractGame {
     private Font healthFont;
     private Font coinFont;
     
+    
     public ShadowDungeon(Properties gameProps, Properties messageProps) {
         super(Integer.parseInt(gameProps.getProperty("window.width")),
               Integer.parseInt(gameProps.getProperty("window.height")),
-              messageProps.getProperty("title"));
+              messageProps.getProperty("windowTitle"));
 
         this.GAME_PROPS = gameProps;
         this.MESSAGE_PROPS = messageProps;
@@ -79,6 +80,7 @@ public class ShadowDungeon extends AbstractGame {
             // Always update current room for input handling (needed for restart in EndRoom)
             currentRoom.update(input, player);
             
+            
             // Only check room transitions if player is alive
             if (player.isAlive()) {
                 GameState nextRoom = currentRoom.checkDoorTransitions(player);
@@ -122,24 +124,29 @@ public class ShadowDungeon extends AbstractGame {
     }
     
     private void transitionToRoom(GameState newState) {
+        GameState previousState = currentState;
         currentState = newState;
         currentRoom = rooms.get(currentState);
         
-        // Position player at the center of the primary door of the new room
-        if (newState == GameState.BATTLE_ROOM_A || newState == GameState.BATTLE_ROOM_B) {
-            // For battle rooms, position at primary door (first door) center
-            if (!currentRoom.getDoors().isEmpty()) {
-                Point doorCenter = currentRoom.getDoors().get(0).getPosition();
+        // Position player at the door that connects to where they came FROM
+        positionPlayerAtCorrectDoor(newState, previousState);
+    }
+    
+    private void positionPlayerAtCorrectDoor(GameState newState, GameState previousState) {
+        // Find the door in the new room that connects back to the previous room
+        for (Door door : currentRoom.getDoors()) {
+            if (door.getDestination() == previousState) {
+                Point doorCenter = door.getPosition();
                 player.setPosition(doorCenter.x, doorCenter.y);
-            }
-        } else if (newState == GameState.END_ROOM) {
-            // For end room, position at the single door center
-            if (!currentRoom.getDoors().isEmpty()) {
-                Point doorCenter = currentRoom.getDoors().get(0).getPosition();
-                player.setPosition(doorCenter.x, doorCenter.y);
+                return;
             }
         }
-        // For PREP_ROOM, keep player at current position (they came from a door)
+        
+        // Fallback: if no matching door found, use the first door
+        if (!currentRoom.getDoors().isEmpty()) {
+            Point doorCenter = currentRoom.getDoors().get(0).getPosition();
+            player.setPosition(doorCenter.x, doorCenter.y);
+        }
     }
     
     private void transitionToEndRoom(boolean won) {
