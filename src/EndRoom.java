@@ -8,22 +8,30 @@ public class EndRoom extends Room {
     public EndRoom(Properties gameProps, Properties messageProps, boolean playerWon) {
         super(GameState.END_ROOM, gameProps, messageProps);
         this.playerWon = playerWon;
+        
+        // Initialize door with correct state after constructor
+        initializeDoor();
     }
     
     @Override
     protected void initializeRoom() {
+        // Add restart area
+        Point restartPos = IOUtils.parseCoords(gameProps.getProperty("restartarea.end"));
+        restartArea = new RestartArea(restartPos.x, restartPos.y);
+    }
+    
+    private void initializeDoor() {
         // Add door back to Battle Room B - parse only x,y coordinates
         String[] doorData = gameProps.getProperty("door.end").split(",");
         Point doorPos = new Point(Double.parseDouble(doorData[0]), Double.parseDouble(doorData[1]));
         Door door = new Door(doorPos.x, doorPos.y, GameState.BATTLE_ROOM_B);
-        if (!playerWon) {
-            door.lock(); // Lock door if player lost
+        
+        if (playerWon) {
+            door.unlock(); // Unlock door if player won - allows return to cleared rooms
+        } else {
+            door.lock(); // Lock door if player lost - prevents leaving
         }
         doors.add(door);
-        
-        // Add restart area
-        Point restartPos = IOUtils.parseCoords(gameProps.getProperty("restartarea.end"));
-        restartArea = new RestartArea(restartPos.x, restartPos.y);
     }
     
     @Override

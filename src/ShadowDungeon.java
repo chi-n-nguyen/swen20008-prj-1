@@ -40,7 +40,7 @@ public class ShadowDungeon extends AbstractGame {
         rooms.put(GameState.PREP_ROOM, new PrepRoom(GAME_PROPS, MESSAGE_PROPS));
         rooms.put(GameState.BATTLE_ROOM_A, new BattleRoom(GameState.BATTLE_ROOM_A, GAME_PROPS, MESSAGE_PROPS));
         rooms.put(GameState.BATTLE_ROOM_B, new BattleRoom(GameState.BATTLE_ROOM_B, GAME_PROPS, MESSAGE_PROPS));
-        rooms.put(GameState.END_ROOM, new EndRoom(GAME_PROPS, MESSAGE_PROPS, true));
+        // EndRoom will be created when needed with correct win/lose state
         
         // Set initial state
         currentState = GameState.PREP_ROOM;
@@ -80,13 +80,13 @@ public class ShadowDungeon extends AbstractGame {
             // Update player with collision checking
             player.updateWithCollisionCheck(input, currentRoom.getWalls());
             
-            // Check if player died
+            // Always update current room for input handling (needed for restart in EndRoom)
+            currentRoom.update(input, player);
+            
+            // Check if player died AFTER room update (to account for river damage)
             if (!player.isAlive() && currentState != GameState.END_ROOM) {
                 transitionToEndRoom(false);
             }
-            
-            // Always update current room for input handling (needed for restart in EndRoom)
-            currentRoom.update(input, player);
             
             // Only check room transitions if player is alive and cooldown expired
             if (player.isAlive() && transitionCooldown == 0) {
@@ -133,6 +133,14 @@ public class ShadowDungeon extends AbstractGame {
     private void transitionToRoom(GameState newState) {
         GameState previousState = currentState;
         currentState = newState;
+        
+        // Handle EndRoom specially - it should always be created fresh
+        if (newState == GameState.END_ROOM) {
+            // This should not happen as EndRoom transitions go through transitionToEndRoom
+            // But just in case, create with neutral state
+            rooms.put(GameState.END_ROOM, new EndRoom(GAME_PROPS, MESSAGE_PROPS, false));
+        }
+        
         currentRoom = rooms.get(currentState);
         
         // Position player at the door that connects to where they came FROM
@@ -195,7 +203,7 @@ public class ShadowDungeon extends AbstractGame {
         rooms.put(GameState.PREP_ROOM, new PrepRoom(GAME_PROPS, MESSAGE_PROPS));
         rooms.put(GameState.BATTLE_ROOM_A, new BattleRoom(GameState.BATTLE_ROOM_A, GAME_PROPS, MESSAGE_PROPS));
         rooms.put(GameState.BATTLE_ROOM_B, new BattleRoom(GameState.BATTLE_ROOM_B, GAME_PROPS, MESSAGE_PROPS));
-        rooms.put(GameState.END_ROOM, new EndRoom(GAME_PROPS, MESSAGE_PROPS, true));
+        // EndRoom will be created when needed with correct win/lose state
         
         // Reset to prep room
         currentState = GameState.PREP_ROOM;
