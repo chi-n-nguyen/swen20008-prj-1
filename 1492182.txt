@@ -1,0 +1,14 @@
+e2a2727 - chi-n-nguyen, 22 minutes ago : Delete run-fixed.sh & META-INF/MANIFEST.MF
+6d51e63 - chi-n-nguyen, 27 minutes ago : Cleanup: Drop redundant methods, mark some variables as final
+60983f0 - chi-n-nguyen, 82 minutes ago : Docs: Update README with assumptions
+204fff3 - chi-n-nguyen, 2 hours ago : Refactor: Add constants, comments, documentation
+f09ce45 - chi-n-nguyen, 2 hours ago : Fix: EndRoom door locking bug in win/lose scenario
+d6eec9d - chi-n-nguyen, 2 hours ago : Feat: Player can go back and forth cleared rooms
+7246e6c - chi-n-nguyen, 3 hours ago : Fix: Door logic & access control
+06c9245 - chi-n-nguyen, 4 hours ago : Fix: EndRoom, win message, restart functionality
+cfa647e - chi-n-nguyen, 4 hours ago : Fix: Wall collision, no more penetration
+38c7f34 - chi-n-nguyen, 4 hours ago : Fix: EndRoom & restart functionality
+305d08a - chi-n-nguyen, 5 hours ago : Fix: Enemy are removed when touched
+6c70d0b - chi-n-nguyen, 5 hours ago : Fix door mechanics and collision detection
+893ed23 - chi-n-nguyen, 18 hours ago : init
+0aaf184 - chi-n-nguyen, 10 days ago : Add skeleton code
