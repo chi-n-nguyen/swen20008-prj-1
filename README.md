@@ -1,209 +1,134 @@
-# Shadow Dungeon - Project 1
+# Shadow Dungeon Game
 
-A 2D dungeon adventure game built with Java using the Bagel framework and LWJGL.
+A 2D dungeon exploration game built with Java and the Bagel graphics library.
 
 ## Game Overview
 
-Shadow Dungeon is a multi-room exploration game where the player navigates through different rooms, collects treasures, battles enemies, and unlocks doors to progress through the dungeon.
+Shadow Dungeon is a top-down adventure game where players navigate through interconnected rooms, battle enemies, collect treasures, and avoid hazards. The objective is to reach the End Room through a series of Battle Rooms while managing health and collecting coins.
 
-### Game Features
+## Game Features
 
-- **4 Distinct Rooms**: Prep Room, Battle Room A, Battle Room B, and End Room
+- **Room System**: Four interconnected rooms (Prep Room, Battle Room A, Battle Room B, End Room)
 - **Player Movement**: WASD controls with mouse-based facing direction
-- **Interactive Elements**: Doors, treasure boxes, enemies, walls, and rivers
-- **Combat System**: Touch-based enemy elimination
-- **Health & Coins**: Real-time display of player stats
-- **Restart Functionality**: Return to beginning from specific areas
+- **Combat**: Touch-based enemy defeat system
+- **Treasure Collection**: Press K to collect coins from treasure boxes
+- **Hazard System**: River tiles that continuously damage the player
+- **Win/Lose Conditions**: 
+  - Win: Reach End Room through doors (door unlocks, can explore previous rooms)
+  - Lose: Health drops to 0 or below (door locks, must restart)
+
+## Class Design
+
+### Core Classes
+
+- **`ShadowDungeon`**: Main game class extending AbstractGame, manages game loop, input handling, and room transitions
+- **`Player`**: Represents the player character with health, coins, position, and movement logic
+- **`Room`**: Abstract base class for all room types with common functionality
+- **`GameState`**: Enum defining the four room states
+
+### Room Classes
+
+- **`PrepRoom`**: Starting room with tutorial messages and restart area
+- **`BattleRoom`**: Combat rooms with enemies, doors, and obstacles
+- **`EndRoom`**: Final room with win/lose messages and conditional door locking
+
+### Entity Classes
+
+- **`Entity`**: Base class for all game objects with position and collision detection
+- **`Door`**: Handles room transitions with locking/unlocking functionality
+- **`Wall`**: Collision obstacles that block player movement
+- **`River`**: Hazard tiles that damage the player continuously
+- **`TreasureBox`**: Collectible items that provide coins
+- **`KeyBulletKin`**: Enemy that must be defeated to unlock doors
+- **`RestartArea`**: Interactive zones for game restart
+
+### Utility Classes
+
+- **`Constants`**: Centralized game constants and configuration
+- **`IOUtils`**: File I/O operations for loading properties and parsing coordinates
+- **`GameState`**: Enum for room state management
+
+## Design Decisions
+
+### Door Collision Detection
+- **Implementation**: Any part of player sprite overlapping door triggers transition
+- **Rationale**: More forgiving than center-point detection, better user experience
+
+### Health Display
+- **Implementation**: Shows negative values including -0.0 when health drops below zero
+- **Rationale**: Follows specification requirement to display negative health before game over
+
+### River Damage
+- **Implementation**: Continuous 0.2 damage per frame while any part of player touches river
+- **Rationale**: Matches specification for continuous damage while in contact
+
+### Win/Lose State Management
+- **Implementation**: EndRoom door state determined by how player reached the room
+- **Win**: Door unlocked, player can return to previous rooms
+- **Lose**: Door locked, player must restart game
+
+### Player Can Lose After Winning
+- **Implementation**: After winning, if player returns to previous rooms and dies, they lose
+- **Rationale**: Maintains game challenge even after initial victory
+
+## Technical Implementation
+
+### Property Management
+- Uses constants for all property keys to improve maintainability
+- Dynamic loading of coordinates and configuration from app.properties
+- Centralized font and UI element positioning
+
+### Collision Detection
+- Rectangle-based collision detection using Bagel's built-in methods
+- Separate collision checking for walls, doors, enemies, and collectibles
+- Predictive movement to prevent wall-clipping
+
+### State Management
+- GameState enum for clean room transition logic
+- Room persistence to maintain state across transitions
+- Proper cleanup and reset functionality for game restart
+
+## Assumptions Made
+
+1. **Player Movement**: Player can face any direction independent of movement direction
+2. **Enemy Behavior**: KeyBulletKin disappears immediately upon contact (no animation)
+3. **Treasure Collection**: Requires explicit K key press, not automatic collection
+4. **Room Transitions**: Immediate transitions with cooldown to prevent rapid re-triggering
+5. **Health Display**: Negative health values are displayed before game over transition
+6. **Door States**: Win state allows exploration, lose state forces restart
+
+## File Structure
+
+```
+src/
+├── ShadowDungeon.java      # Main game class
+├── Player.java             # Player character
+├── Room.java               # Abstract room base class
+├── PrepRoom.java           # Starting room
+├── BattleRoom.java         # Combat rooms
+├── EndRoom.java            # Final room
+├── Entity.java             # Base entity class
+├── Door.java               # Room transition doors
+├── Wall.java               # Collision obstacles
+├── River.java              # Hazard tiles
+├── TreasureBox.java        # Collectible items
+├── KeyBulletKin.java       # Enemy
+├── RestartArea.java        # Restart zones
+├── Constants.java          # Game constants
+├── IOUtils.java            # Utility functions
+└── GameState.java          # Room state enum
+```
 
 ## Controls
 
-| Key | Action |
-|-----|--------|
-| W, A, S, D | Move player |
-| Mouse | Determines facing direction |
-| R | Unlock door in Prep Room |
-| K | Open treasure boxes |
-| Enter | Restart game (in Prep Room or End Room) |
-| Escape | Exit game |
+- **WASD**: Move player
+- **Mouse**: Control player facing direction
+- **K**: Collect treasure (when standing on treasure box)
+- **Enter**: Restart game (when standing on restart area)
+- **Escape**: Exit game
 
-## Gameplay Mechanics
+## Dependencies
 
-### Room Progression
-1. **Prep Room**: Starting area with tutorial message and unlockable door
-2. **Battle Room A**: First combat area with walls and enemies
-3. **Battle Room B**: Second combat area with rivers and treasure
-4. **End Room**: Victory/defeat screen with restart option
-
-### Door System
-- Doors start locked and must be unlocked to proceed
-- Prep Room door unlocks with R key
-- Battle Room doors lock when player moves away, unlock when enemies defeated
-- End Room door availability depends on victory/defeat status
-
-### Combat
-- Touch enemies to defeat them
-- Defeating all enemies in a room unlocks doors
-- No traditional health-based combat
-
-### Environmental Hazards
-- **Rivers**: Cause continuous damage (0.2 health per frame) while touching
-- **Walls**: Block player movement with collision detection
-
-### Treasure System
-- Treasure boxes contain coins
-- Use K key to open boxes when adjacent
-- Boxes are consumed after opening
-
-## Architecture
-
-### Design Patterns
-- **Inheritance**: Entity base class for all game objects
-- **State Pattern**: GameState enum for room management
-- **Observer Pattern**: Input handling and game state updates
-
-### Key Classes
-
-#### Core Classes
-- **ShadowDungeon**: Main game loop and state management
-- **GameState**: Enum defining all possible room states
-
-#### Entity Hierarchy
-- **Entity** (Abstract): Base class with position, rendering, and collision
-  - **Player**: Movement, health, coins, facing direction
-  - **Door**: Lock/unlock states and room transitions
-  - **Wall**: Collision obstacles
-  - **River**: Damage-dealing terrain
-  - **TreasureBox**: Collectible items with coin rewards
-  - **KeyBulletKin**: Enemy entities
-  - **RestartArea**: Game reset triggers
-
-#### Room System
-- **Room** (Abstract): Base room functionality and entity management
-  - **PrepRoom**: Tutorial and starting area
-  - **BattleRoom**: Combat areas with enemies and obstacles
-  - **EndRoom**: Victory/defeat screens
-
-### Key Design Decisions
-
-#### Collision System
-- Uses Rectangle intersection for collision detection
-- Simple collision resolution moves player to nearest non-colliding position
-- Wall collision prevents movement rather than causing damage
-
-#### Health System
-- Allows negative health values to be displayed (as per specifications)
-- River damage applies continuously while in contact
-- Health reaches exactly 0 or below for game over state
-
-#### Room Transitions
-- Player position resets to door centers when transitioning
-- Door states persist between transitions
-- Room entities reinitialize on game restart
-
-## Configuration
-
-### Properties Files
-- **app.properties**: Game settings, coordinates, and UI configuration
-- **message.properties**: All display text and messages
-
-### Asset Files
-All sprites and resources located in `res/` directory:
-- Player sprites (left/right facing)
-- Environment tiles (walls, rivers, doors)
-- UI elements and fonts
-
-## Building and Running
-
-### Prerequisites
-- Java 17 or higher
-- Maven for dependency management
-- LWJGL and Bagel framework dependencies
-
-### Build Commands
-```bash
-# Compile the project
-mvn compile
-
-# Run the game
-mvn exec:java -Dexec.mainClass="ShadowDungeon"
-```
-
-### Dependencies
-- LWJGL 3.3.1 (OpenGL, GLFW, OpenAL, STB)
-- Bagel Framework 1.9.3
-- Platform-specific native libraries
-
-## Game Flow
-
-```
-Prep Room
-    ↓ (R key unlocks door)
-Battle Room A
-    ↓ (defeat enemies)
-Battle Room B  
-    ↓ (defeat enemies)
-End Room
-    ↓ (Enter on restart area)
-Back to Prep Room
-```
-
-## Implementation Highlights
-
-### Efficient Collision Detection
-- Bounding box intersection using Rectangle class
-- Overlap calculation for smooth collision resolution
-- Separate handling for different collision types
-
-### Property-Driven Configuration
-- All coordinates and settings loaded from properties files
-- Easy modification without code changes
-- Consistent coordinate parsing with IOUtils
-
-### Robust State Management
-- Clear separation between room states
-- Proper entity lifecycle management
-- Restart functionality preserves game integrity
-
-## Known Limitations
-
-- Simple rectangular collision bounds (no pixel-perfect collision)
-- Basic enemy AI (stationary entities)
-- No animation system for movement
-- Fixed camera position (no scrolling)
-
-## Testing Strategy
-
-### Manual Testing Checklist
-- [ ] Player movement in all directions
-- [ ] Door locking/unlocking mechanics
-- [ ] Wall collision detection
-- [ ] River damage application
-- [ ] Treasure box interactions
-- [ ] Enemy collision and door unlocking
-- [ ] Room transitions
-- [ ] UI display accuracy
-- [ ] Restart functionality
-- [ ] Game over conditions
-
-### Integration Testing
-- Room transition sequences
-- Property file loading
-- Asset loading and rendering
-- Input handling across all game states
-
-## Future Enhancements
-
-- Smooth movement animation
-- Advanced enemy AI with pathfinding
-- Sound effects and background music
-- Particle effects for combat and interactions
-- Save/load game functionality
-- Multiple difficulty levels
-- Procedurally generated rooms
-
----
-
-**Author**: Nhat Chi Nguyen, 1492182 \
-**Course**: SWEN20008  
-**Assignment**: Project 1 - Shadow Dungeon  
-**Framework**: Bagel 1.9.3 with LWJGL 3.3.1
+- Java 17+
+- Bagel Graphics Library v1.9.3
+- LWJGL 3.3.1 (included in dependencies)

@@ -17,10 +17,19 @@ public class Player extends Entity {
         this.rightImage = new Image(Constants.PLAYER_RIGHT_IMAGE);
     }
     
+    /**
+     * Updates player state without collision checking (used when collision is handled elsewhere)
+     * @param input Input from keyboard/mouse
+     */
     public void update(Input input) {
         updateFacingDirection(input);
     }
     
+    /**
+     * Updates player with collision checking against walls
+     * @param input Input from keyboard/mouse
+     * @param walls List of walls to check collisions against
+     */
     public void updateWithCollisionCheck(Input input, java.util.List<Wall> walls) {
         handleMovementWithCollisionCheck(input, walls);
         updateFacingDirection(input);
@@ -134,11 +143,19 @@ public class Player extends Entity {
         image.draw(position.x, position.y);
     }
     
+    /**
+     * Reduces player health by the specified amount
+     * @param damage Amount of damage to take (can result in negative health)
+     */
     public void takeDamage(double damage) {
         health -= damage;
         // Allow negative health to be displayed as per specifications
     }
     
+    /**
+     * Adds coins to player's collection
+     * @param amount Number of coins to add
+     */
     public void addCoins(int amount) {
         coins += amount;
     }

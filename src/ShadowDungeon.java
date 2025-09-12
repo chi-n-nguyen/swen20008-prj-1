@@ -8,6 +8,17 @@ public class ShadowDungeon extends AbstractGame {
     private final Properties GAME_PROPS;
     private final Properties MESSAGE_PROPS;
     
+    // Property key constants
+    private static final String PROP_WINDOW_WIDTH = "window.width";
+    private static final String PROP_WINDOW_HEIGHT = "window.height";
+    private static final String PROP_WINDOW_TITLE = "windowTitle";
+    private static final String PROP_PLAYER_START = "player.start";
+    private static final String PROP_PLAYER_STATS_FONT_SIZE = "playerStats.fontSize";
+    private static final String PROP_HEALTH_STAT = "healthStat";
+    private static final String PROP_COIN_STAT = "coinStat";
+    private static final String PROP_HEALTH_DISPLAY = "healthDisplay";
+    private static final String PROP_COIN_DISPLAY = "coinDisplay";
+    
     private Player player;
     private Map<GameState, Room> rooms;
     private Room currentRoom;
@@ -20,9 +31,9 @@ public class ShadowDungeon extends AbstractGame {
     
     
     public ShadowDungeon(Properties gameProps, Properties messageProps) {
-        super(Integer.parseInt(gameProps.getProperty("window.width")),
-              Integer.parseInt(gameProps.getProperty("window.height")),
-              messageProps.getProperty("windowTitle"));
+        super(Integer.parseInt(gameProps.getProperty(PROP_WINDOW_WIDTH)),
+              Integer.parseInt(gameProps.getProperty(PROP_WINDOW_HEIGHT)),
+              messageProps.getProperty(PROP_WINDOW_TITLE));
 
         this.GAME_PROPS = gameProps;
         this.MESSAGE_PROPS = messageProps;
@@ -32,7 +43,7 @@ public class ShadowDungeon extends AbstractGame {
     
     private void initializeGame() {
         // Initialize player
-        Point playerStart = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
+        Point playerStart = IOUtils.parseCoords(GAME_PROPS.getProperty(PROP_PLAYER_START));
         player = new Player(playerStart.x, playerStart.y);
         
         // Initialize rooms - these persist throughout the game to maintain state
@@ -47,11 +58,15 @@ public class ShadowDungeon extends AbstractGame {
         currentRoom = rooms.get(currentState);
         
         // Initialize fonts
-        int fontSize = Integer.parseInt(GAME_PROPS.getProperty("playerStats.fontSize"));
+        int fontSize = Integer.parseInt(GAME_PROPS.getProperty(PROP_PLAYER_STATS_FONT_SIZE));
         healthFont = new Font(Constants.FONT_PATH, fontSize);
         coinFont = new Font(Constants.FONT_PATH, fontSize);
     }
     
+    /**
+     * Main game update loop - handles input, game logic, and rendering
+     * @param input Input from keyboard/mouse
+     */
     @Override
     protected void update(Input input) {
         if (input.wasPressed(Keys.ESCAPE)) {
@@ -61,7 +76,7 @@ public class ShadowDungeon extends AbstractGame {
         
         boolean gameRestarted = false;
         
-        // Handle restart
+        // Handle restart - only in Prep Room or End Room when standing on restart area
         if (input.wasPressed(Keys.ENTER)) {
             if ((currentState == GameState.PREP_ROOM || currentState == GameState.END_ROOM) &&
                 currentRoom.getRestartArea() != null && player.collidesWith(currentRoom.getRestartArea())) {
@@ -72,15 +87,15 @@ public class ShadowDungeon extends AbstractGame {
         
         // Only update game logic if not restarted (avoid updating stale state)
         if (!gameRestarted) {
-            // Decrement transition cooldown
+            // Decrement transition cooldown to prevent immediate re-collision
             if (transitionCooldown > 0) {
                 transitionCooldown--;
             }
             
-            // Update player with collision checking
+            // Update player with collision checking against walls
             player.updateWithCollisionCheck(input, currentRoom.getWalls());
             
-            // Always update current room for input handling (needed for restart in EndRoom)
+            // Update current room for input handling (needed for restart in EndRoom)
             currentRoom.update(input, player);
             
             // Check if player died AFTER room update (to account for river damage)
@@ -118,18 +133,22 @@ public class ShadowDungeon extends AbstractGame {
     }
     
     private void renderUI() {
-        // Health display
-        Point healthPos = IOUtils.parseCoords(GAME_PROPS.getProperty("healthStat"));
-        String healthText = MESSAGE_PROPS.getProperty("healthDisplay") + " " + 
+        // Health display - shows negative values including -0.0
+        Point healthPos = IOUtils.parseCoords(GAME_PROPS.getProperty(PROP_HEALTH_STAT));
+        String healthText = MESSAGE_PROPS.getProperty(PROP_HEALTH_DISPLAY) + " " + 
                            String.format("%.1f", player.getHealth());
         healthFont.drawString(healthText, healthPos.x, healthPos.y);
         
         // Coin display
-        Point coinPos = IOUtils.parseCoords(GAME_PROPS.getProperty("coinStat"));
-        String coinText = MESSAGE_PROPS.getProperty("coinDisplay") + " " + player.getCoins();
+        Point coinPos = IOUtils.parseCoords(GAME_PROPS.getProperty(PROP_COIN_STAT));
+        String coinText = MESSAGE_PROPS.getProperty(PROP_COIN_DISPLAY) + " " + player.getCoins();
         coinFont.drawString(coinText, coinPos.x, coinPos.y);
     }
     
+    /**
+     * Transitions player to a new room and positions them at the correct door
+     * @param newState The room to transition to
+     */
     private void transitionToRoom(GameState newState) {
         GameState previousState = currentState;
         currentState = newState;
@@ -168,6 +187,10 @@ public class ShadowDungeon extends AbstractGame {
         }
     }
     
+    /**
+     * Transitions player to EndRoom with appropriate win/lose state
+     * @param won true if player won (reached EndRoom through doors), false if lost (health <= 0)
+     */
     private void transitionToEndRoom(boolean won) {
         // Create a fresh EndRoom with the correct win state
         EndRoom endRoom = new EndRoom(GAME_PROPS, MESSAGE_PROPS, won);
@@ -175,7 +198,7 @@ public class ShadowDungeon extends AbstractGame {
         
         if (!won) {
             // Player lost - teleport to starting position as per spec
-            Point startPos = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
+            Point startPos = IOUtils.parseCoords(GAME_PROPS.getProperty(PROP_PLAYER_START));
             player.setPosition(startPos.x, startPos.y);
         } else {
             // Player won - position at door like normal transition
@@ -192,9 +215,12 @@ public class ShadowDungeon extends AbstractGame {
         transitionCooldown = 30;
     }
     
+    /**
+     * Restarts the game by resetting player and all rooms to initial state
+     */
     private void restartGame() {
-        // Reset player
-        Point startPos = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
+        // Reset player to starting position and health/coins
+        Point startPos = IOUtils.parseCoords(GAME_PROPS.getProperty(PROP_PLAYER_START));
         player.setPosition(startPos.x, startPos.y);
         player.reset();
         

@@ -20,6 +20,10 @@ public class EndRoom extends Room {
         restartArea = new RestartArea(restartPos.x, restartPos.y);
     }
     
+    /**
+     * Initializes the door with appropriate locked/unlocked state based on win/lose condition
+     * Called after constructor to ensure playerWon is properly set
+     */
     private void initializeDoor() {
         // Add door back to Battle Room B - parse only x,y coordinates
         String[] doorData = gameProps.getProperty("door.end").split(",");
