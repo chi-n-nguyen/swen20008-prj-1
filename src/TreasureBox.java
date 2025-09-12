@@ -1,5 +1,5 @@
 public class TreasureBox extends Entity {
-    private int coinValue;
+    private final int coinValue;
     
     public TreasureBox(double x, double y, int coinValue) {
         super(x, y, Constants.TREASURE_BOX_IMAGE);

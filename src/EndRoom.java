@@ -3,7 +3,7 @@ import bagel.util.Point;
 import java.util.Properties;
 
 public class EndRoom extends Room {
-    private boolean playerWon;
+    private final boolean playerWon;
     
     public EndRoom(Properties gameProps, Properties messageProps, boolean playerWon) {
         super(GameState.END_ROOM, gameProps, messageProps);
@@ -54,12 +54,4 @@ public class EndRoom extends Room {
                        Integer.parseInt(gameProps.getProperty("title.y")));
     }
     
-    public void setPlayerWon(boolean won) {
-        this.playerWon = won;
-        if (won && !doors.isEmpty()) {
-            doors.get(0).unlock();
-        } else if (!doors.isEmpty()) {
-            doors.get(0).lock();
-        }
-    }
 }

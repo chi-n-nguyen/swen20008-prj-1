@@ -1,7 +1,6 @@
 import bagel.util.Point;
 
 import java.io.*;
-import java.util.ArrayList;
 import java.util.Properties;
 
 /**
@@ -18,7 +17,8 @@ public class IOUtils {
         try {
             appProps.load(new FileInputStream(configFile));
         } catch(IOException ex) {
-            ex.printStackTrace();
+            System.err.println("Error loading properties file: " + configFile);
+            System.err.println("Error: " + ex.getMessage());
             System.exit(-1);
         }
 

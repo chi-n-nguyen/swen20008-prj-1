@@ -26,6 +26,10 @@ public class ShadowDungeon extends AbstractGame {
     private Font healthFont;
     private Font coinFont;
     
+    // Cooldown duration to prevent immediate door re-collision after room transitions
+    // (0.5 seconds at 60fps)
+    private static final int TRANSITION_COOLDOWN_FRAMES = 30;
+    
     // Prevent immediate door re-collision after transition
     private int transitionCooldown = 0;
     
@@ -163,13 +167,13 @@ public class ShadowDungeon extends AbstractGame {
         currentRoom = rooms.get(currentState);
         
         // Position player at the door that connects to where they came FROM
-        positionPlayerAtCorrectDoor(newState, previousState);
+        positionPlayerAtCorrectDoor(previousState);
         
-        // Set cooldown to prevent immediate re-collision (30 frames = 0.5 seconds at 60fps)
-        transitionCooldown = 30;
+        // Set cooldown to prevent immediate re-collision
+        transitionCooldown = TRANSITION_COOLDOWN_FRAMES;
     }
     
-    private void positionPlayerAtCorrectDoor(GameState newState, GameState previousState) {
+    private void positionPlayerAtCorrectDoor(GameState previousState) {
         // According to spec: "aligning the centre of player's sprite to the centre of the corresponding primary door"
         // Find the door in the new room that connects back to the previous room
         for (Door door : currentRoom.getDoors()) {
@@ -212,7 +216,7 @@ public class ShadowDungeon extends AbstractGame {
         currentRoom = endRoom;
         
         // Set cooldown for EndRoom transitions too
-        transitionCooldown = 30;
+        transitionCooldown = TRANSITION_COOLDOWN_FRAMES;
     }
     
     /**
@@ -239,7 +243,6 @@ public class ShadowDungeon extends AbstractGame {
 
     /**
      * The main entry point of the Shadow Dungeon game.
-     *
      * This method loads the game properties and message files, initializes the game,
      * and starts the game loop.
      *
@@ -254,7 +257,7 @@ public class ShadowDungeon extends AbstractGame {
             game.run();
         } catch (Exception e) {
             System.err.println("Error starting game: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Failed to initialize Shadow Dungeon. Please check your resource files.");
         }
     }
 }

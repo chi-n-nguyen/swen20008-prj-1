@@ -1,6 +1,4 @@
 import bagel.*;
-import bagel.util.Point;
-import bagel.util.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -98,6 +96,5 @@ public abstract class Room {
     // Getters
     public List<Door> getDoors() { return doors; }
     public List<Wall> getWalls() { return walls; }
-    public GameState getRoomType() { return roomType; }
     public RestartArea getRestartArea() { return restartArea; }
 }

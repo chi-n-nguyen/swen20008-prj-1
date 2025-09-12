@@ -5,7 +5,7 @@ public class RunGame {
             ShadowDungeon.main(args);
         } catch (Exception e) {
             System.err.println("Error starting game: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Failed to initialize Shadow Dungeon. Please check your configuration files.");
         }
     }
 }

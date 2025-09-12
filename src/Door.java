@@ -2,9 +2,9 @@ import bagel.Image;
 
 public class Door extends Entity {
     private boolean locked;
-    private GameState destinationRoom;
-    private Image lockedImage;
-    private Image unlockedImage;
+    private final GameState destinationRoom;
+    private final Image lockedImage;
+    private final Image unlockedImage;
     
     public Door(double x, double y, GameState destination) {
         super(x, y, Constants.LOCKED_DOOR_IMAGE);

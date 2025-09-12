@@ -5,8 +5,8 @@ public class Player extends Entity {
     private double health;
     private int coins;
     private boolean facingRight;
-    private Image leftImage;
-    private Image rightImage;
+    private final Image leftImage;
+    private final Image rightImage;
     
     public Player(double x, double y) {
         super(x, y, Constants.PLAYER_RIGHT_IMAGE);
@@ -17,13 +17,6 @@ public class Player extends Entity {
         this.rightImage = new Image(Constants.PLAYER_RIGHT_IMAGE);
     }
     
-    /**
-     * Updates player state without collision checking (used when collision is handled elsewhere)
-     * @param input Input from keyboard/mouse
-     */
-    public void update(Input input) {
-        updateFacingDirection(input);
-    }
     
     /**
      * Updates player with collision checking against walls
@@ -35,32 +28,6 @@ public class Player extends Entity {
         updateFacingDirection(input);
     }
     
-    private void handleMovement(Input input) {
-        double newX = position.x;
-        double newY = position.y;
-        
-        if (input.isDown(Keys.W)) {
-            newY -= Constants.PLAYER_SPEED;
-        }
-        if (input.isDown(Keys.S)) {
-            newY += Constants.PLAYER_SPEED;
-        }
-        if (input.isDown(Keys.A)) {
-            newX -= Constants.PLAYER_SPEED;
-        }
-        if (input.isDown(Keys.D)) {
-            newX += Constants.PLAYER_SPEED;
-        }
-        
-        // Check boundaries with image dimensions
-        double halfWidth = image.getWidth() / 2;
-        double halfHeight = image.getHeight() / 2;
-        
-        if (newX >= halfWidth && newX <= Constants.WINDOW_WIDTH - halfWidth &&
-            newY >= halfHeight && newY <= Constants.WINDOW_HEIGHT - halfHeight) {
-            setPosition(newX, newY);
-        }
-    }
     
     private void handleMovementWithCollisionCheck(Input input, java.util.List<Wall> walls) {
         double deltaX = 0;
@@ -138,10 +105,6 @@ public class Player extends Entity {
         image = facingRight ? rightImage : leftImage;
     }
     
-    @Override
-    public void render() {
-        image.draw(position.x, position.y);
-    }
     
     /**
      * Reduces player health by the specified amount

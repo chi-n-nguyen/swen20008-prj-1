@@ -107,7 +107,4 @@ public class BattleRoom extends Room {
         }
     }
     
-    public boolean isCleared() {
-        return enemiesDefeated;
-    }
 }
