@@ -15,6 +15,9 @@ public class ShadowDungeon extends AbstractGame {
     private Font healthFont;
     private Font coinFont;
     
+    // Prevent immediate door re-collision after transition
+    private int transitionCooldown = 0;
+    
     
     public ShadowDungeon(Properties gameProps, Properties messageProps) {
         super(Integer.parseInt(gameProps.getProperty("window.width")),
@@ -32,7 +35,7 @@ public class ShadowDungeon extends AbstractGame {
         Point playerStart = IOUtils.parseCoords(GAME_PROPS.getProperty("player.start"));
         player = new Player(playerStart.x, playerStart.y);
         
-        // Initialize rooms
+        // Initialize rooms - these persist throughout the game to maintain state
         rooms = new HashMap<>();
         rooms.put(GameState.PREP_ROOM, new PrepRoom(GAME_PROPS, MESSAGE_PROPS));
         rooms.put(GameState.BATTLE_ROOM_A, new BattleRoom(GameState.BATTLE_ROOM_A, GAME_PROPS, MESSAGE_PROPS));
@@ -69,6 +72,11 @@ public class ShadowDungeon extends AbstractGame {
         
         // Only update game logic if not restarted (avoid updating stale state)
         if (!gameRestarted) {
+            // Decrement transition cooldown
+            if (transitionCooldown > 0) {
+                transitionCooldown--;
+            }
+            
             // Update player with collision checking
             player.updateWithCollisionCheck(input, currentRoom.getWalls());
             
@@ -80,9 +88,8 @@ public class ShadowDungeon extends AbstractGame {
             // Always update current room for input handling (needed for restart in EndRoom)
             currentRoom.update(input, player);
             
-            
-            // Only check room transitions if player is alive
-            if (player.isAlive()) {
+            // Only check room transitions if player is alive and cooldown expired
+            if (player.isAlive() && transitionCooldown == 0) {
                 GameState nextRoom = currentRoom.checkDoorTransitions(player);
                 if (nextRoom != null) {
                     if (nextRoom == GameState.END_ROOM) {
@@ -130,9 +137,13 @@ public class ShadowDungeon extends AbstractGame {
         
         // Position player at the door that connects to where they came FROM
         positionPlayerAtCorrectDoor(newState, previousState);
+        
+        // Set cooldown to prevent immediate re-collision (30 frames = 0.5 seconds at 60fps)
+        transitionCooldown = 30;
     }
     
     private void positionPlayerAtCorrectDoor(GameState newState, GameState previousState) {
+        // According to spec: "aligning the centre of player's sprite to the centre of the corresponding primary door"
         // Find the door in the new room that connects back to the previous room
         for (Door door : currentRoom.getDoors()) {
             if (door.getDestination() == previousState) {
@@ -142,7 +153,7 @@ public class ShadowDungeon extends AbstractGame {
             }
         }
         
-        // Fallback: if no matching door found, use the first door
+        // Fallback: if no matching door found, use the first door (this should be the primary door)
         if (!currentRoom.getDoors().isEmpty()) {
             Point doorCenter = currentRoom.getDoors().get(0).getPosition();
             player.setPosition(doorCenter.x, doorCenter.y);
@@ -168,6 +179,9 @@ public class ShadowDungeon extends AbstractGame {
         
         currentState = GameState.END_ROOM;
         currentRoom = endRoom;
+        
+        // Set cooldown for EndRoom transitions too
+        transitionCooldown = 30;
     }
     
     private void restartGame() {
@@ -176,7 +190,7 @@ public class ShadowDungeon extends AbstractGame {
         player.setPosition(startPos.x, startPos.y);
         player.reset();
         
-        // Reinitialize rooms
+        // Reinitialize rooms to reset all states
         rooms.clear();
         rooms.put(GameState.PREP_ROOM, new PrepRoom(GAME_PROPS, MESSAGE_PROPS));
         rooms.put(GameState.BATTLE_ROOM_A, new BattleRoom(GameState.BATTLE_ROOM_A, GAME_PROPS, MESSAGE_PROPS));
@@ -187,6 +201,7 @@ public class ShadowDungeon extends AbstractGame {
         currentState = GameState.PREP_ROOM;
         currentRoom = rooms.get(currentState);
     }
+    
 
     /**
      * The main entry point of the Shadow Dungeon game.

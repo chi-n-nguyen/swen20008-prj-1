@@ -11,7 +11,7 @@ public class IOUtils {
     /***
      * Read a properties file and return a Properties object
      * @param configFile: the path to the properties file
-     * @return: Properties object
+     * @return Properties object
      */
     public static Properties readPropertiesFile(String configFile) {
         Properties appProps = new Properties();
