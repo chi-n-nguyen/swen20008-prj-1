@@ -14,7 +14,12 @@ public abstract class Entity {
     }
     
     protected void updateBoundingBox() {
-        this.boundingBox = new Rectangle(position, image.getWidth(), image.getHeight());
+        // Rectangle constructor takes top-left corner, but position is center
+        // So we need to offset by half width/height
+        double halfWidth = image.getWidth() / 2;
+        double halfHeight = image.getHeight() / 2;
+        Point topLeft = new Point(position.x - halfWidth, position.y - halfHeight);
+        this.boundingBox = new Rectangle(topLeft, image.getWidth(), image.getHeight());
     }
     
     public void render() {

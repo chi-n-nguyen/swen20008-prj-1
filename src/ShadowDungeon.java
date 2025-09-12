@@ -64,8 +64,8 @@ public class ShadowDungeon extends AbstractGame {
             }
         }
         
-        // Update player
-        player.update(input);
+        // Update player with collision checking
+        player.updateWithCollisionCheck(input, currentRoom.getWalls());
         
         // Check if player died
         if (!player.isAlive() && currentState != GameState.END_ROOM) {

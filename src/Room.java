@@ -50,12 +50,7 @@ public abstract class Room {
     }
     
     protected void handlePlayerCollisions(Player player) {
-        // Check wall collisions
-        for (Wall wall : walls) {
-            if (player.collidesWith(wall)) {
-                handleWallCollision(player, wall);
-            }
-        }
+        // Wall collisions are now handled during movement - no need to check here
         
         // Check river damage
         for (River river : rivers) {
@@ -83,41 +78,7 @@ public abstract class Room {
         // Restart area interaction (handled in main game class)
     }
     
-    protected void handleWallCollision(Player player, Wall wall) {
-        // Simple collision resolution - move player back to prevent overlap
-        Rectangle playerRect = player.getBoundingBox();
-        Rectangle wallRect = wall.getBoundingBox();
-        
-        // Calculate which direction to move player based on overlap
-        double overlapX = Math.min(playerRect.right(), wallRect.right()) - 
-                         Math.max(playerRect.left(), wallRect.left());
-        double overlapY = Math.min(playerRect.bottom(), wallRect.bottom()) - 
-                         Math.max(playerRect.top(), wallRect.top());
-        
-        if (overlapX < overlapY) {
-            // Move horizontally - smaller overlap in X direction
-            if (playerRect.centre().x < wallRect.centre().x) {
-                // Player is to the left, push left
-                double newX = wallRect.left() - (playerRect.right() - playerRect.left()) / 2;
-                player.setPosition(newX, player.getPosition().y);
-            } else {
-                // Player is to the right, push right  
-                double newX = wallRect.right() + (playerRect.right() - playerRect.left()) / 2;
-                player.setPosition(newX, player.getPosition().y);
-            }
-        } else {
-            // Move vertically - smaller overlap in Y direction
-            if (playerRect.centre().y < wallRect.centre().y) {
-                // Player is above, push up
-                double newY = wallRect.top() - (playerRect.bottom() - playerRect.top()) / 2;
-                player.setPosition(player.getPosition().x, newY);
-            } else {
-                // Player is below, push down
-                double newY = wallRect.bottom() + (playerRect.bottom() - playerRect.top()) / 2;
-                player.setPosition(player.getPosition().x, newY);
-            }
-        }
-    }
+    // Wall collision is now handled during player movement - method removed
     
     protected void unlockAllDoors() {
         for (Door door : doors) {
@@ -136,6 +97,7 @@ public abstract class Room {
     
     // Getters
     public List<Door> getDoors() { return doors; }
+    public List<Wall> getWalls() { return walls; }
     public GameState getRoomType() { return roomType; }
     public RestartArea getRestartArea() { return restartArea; }
 }
