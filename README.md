@@ -1,10 +1,6 @@
-# Shadow Dungeon Game
+# Project 1: Shadow Dungeon 
 
 A 2D dungeon exploration game built with Java and the Bagel graphics library.
-
-## Game Overview
-
-Shadow Dungeon is a top-down adventure game where players navigate through interconnected rooms, battle enemies, collect treasures, and avoid hazards. The objective is to reach the End Room through a series of Battle Rooms while managing health and collecting coins.
 
 ## Game Features
 
@@ -95,7 +91,7 @@ Shadow Dungeon is a top-down adventure game where players navigate through inter
 3. **Treasure Collection**: Requires explicit K key press, not automatic collection
 4. **Room Transitions**: Immediate transitions with cooldown to prevent rapid re-triggering
 5. **Health Display**: Negative health values are displayed before game over transition
-6. **Door States**: Win state allows exploration, lose state forces restart
+6. **Door States**: Can go back and forth to cleared and uncleared room (Including from Battle Room A to Prep Room). Win state allows exploration (You can lose after winning if got drown in the rivers). Lose state forces restart
 
 ## File Structure
 
