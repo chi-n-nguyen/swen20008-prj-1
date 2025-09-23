@@ -1,5 +1,9 @@
 # Project 1: Shadow Dungeon 
 
+Subject: SWEN20008 Object-Oriented Software Development
+Semester 2, 2025
+Grade:10.0/10.0
+
 A 2D dungeon exploration game built with Java and the Bagel graphics library.
 
 ## Game Features
