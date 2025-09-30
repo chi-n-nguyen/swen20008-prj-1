@@ -1,6 +1,6 @@
 # Project 1: Shadow Dungeon 
 
-Subject: SWEN20008 Object-Oriented Software Development <br>
+Subject: SWEN20003 Object Oriented Software Development <br>
 Semester 2, 2025 <br>
 Grade: 10.0/10.0 <br>
 
