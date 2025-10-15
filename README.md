@@ -129,6 +129,6 @@ src/
 
 ## Dependencies
 
-- Java 17+
+- Exactly Java 17 (lol)
 - Bagel Graphics Library v1.9.3
 - LWJGL 3.3.1 (included in dependencies)
